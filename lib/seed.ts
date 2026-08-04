@@ -88,6 +88,24 @@ const MISSING = [
   { name: "Lucia Ferrer" },
 ];
 
+/**
+ * An empty camp shell for a real (non-demo) token: no fake attendees, blank
+ * schedule and roster. Name/date come from env so a real camp can rebrand the
+ * header kicker and vCard NOTE without touching code.
+ */
+export function buildEmptyCamp(token: string): Camp {
+  return {
+    token,
+    name: process.env.CAMP_NAME || "Pastor's Camp @ Camp of the Boulder",
+    dateLabel: process.env.CAMP_DATE || "August 2026",
+    people: [],
+    photos: [],
+    schedule: [],
+    missing: [],
+    organizers: [],
+  };
+}
+
 export function buildSeedCamp(token: string): Camp {
   // First pass: create every person with a stable id.
   const people: Person[] = RAW.map((r, i) => {

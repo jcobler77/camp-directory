@@ -2,7 +2,11 @@ import { promises as fs } from "fs";
 import path from "path";
 import crypto from "crypto";
 import type { Camp, Person, PublicPerson } from "./types";
-import { buildSeedCamp } from "./seed";
+import { buildSeedCamp, buildEmptyCamp } from "./seed";
+
+// Only this token gets the populated showcase roster; every other (real,
+// unguessable) token starts empty. Override the demo token name via env.
+const DEMO_TOKEN = process.env.CAMP_DEMO_TOKEN || "demo";
 
 const DATA_DIR = process.env.CAMP_DATA_DIR || path.join(process.cwd(), "data");
 const CAMPS_DIR = path.join(DATA_DIR, "camps");
@@ -43,7 +47,7 @@ export async function getCamp(token: string): Promise<Camp> {
   await ensureDirs();
   const existing = await readCampFile(token);
   if (existing) return existing;
-  const seeded = buildSeedCamp(token);
+  const seeded = token === DEMO_TOKEN ? buildSeedCamp(token) : buildEmptyCamp(token);
   await writeCampFile(seeded);
   return seeded;
 }
