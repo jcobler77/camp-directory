@@ -1,0 +1,103 @@
+/* ---------------------------------------------------------------------------
+   Pastor's Camp Directory — Modernist design tokens
+   Archivo throughout · near-mono red on light ground · zero radius · 2px rules
+--------------------------------------------------------------------------- */
+
+:root {
+  /* Grounds */
+  --color-bg: #f3f2f2;          /* app ground */
+  --color-surface: #eae9e9;     /* raised surface / avatars */
+  --color-input: #f8f4f4;       /* input surface */
+  --color-text: #201e1d;        /* ink */
+
+  /* Accent (near-mono red) */
+  --color-accent: #ec3013;
+  --color-accent-600: #dd2b0f;  /* hover / pressed */
+  --color-accent-700: #ae1800;  /* text-safe accent */
+  --color-accent-500: #ec3013;  /* accent on dark ground */
+  --color-accent-100: #fff2ef;  /* tint */
+  --color-accent-200: #ffe0d9;  /* tint */
+  --color-accent-300: #ffc4b8;  /* tint / selection */
+
+  /* Neutrals */
+  --color-neutral-100: #f8f4f4;
+  --color-neutral-300: #d7d3d3;
+  --color-neutral-400: #bab6b6;
+  --color-neutral-500: #9b9797;
+  --color-neutral-600: #7d7979;
+  --color-neutral-700: #605d5d;
+  --color-neutral-800: #444141;
+
+  /* Dividers */
+  --color-divider: rgba(32, 30, 29, 0.4);    /* 2px major rule */
+  --color-rule: rgba(32, 30, 29, 0.15);      /* 1px row rule */
+
+  --font-body: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--color-text);
+  font-family: var(--font-body);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a { color: var(--color-accent-700); text-decoration: none; }
+a:hover { color: var(--color-accent); }
+
+::selection { background: var(--color-accent-300); }
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+button { font-family: inherit; }
+input, select, textarea { font-family: inherit; }
+
+/* Every corner square, per the Modernist system */
+input, select, textarea, button { border-radius: 0; }
+
+/* Hide scrollbars inside the phone frame while keeping scroll */
+.scr::-webkit-scrollbar { width: 0; height: 0; }
+.scr { scrollbar-width: none; }
+
+/* ---- Leaflet overrides: square everything, grayscale tiles ---- */
+.leaflet-tile-pane { filter: grayscale(1) contrast(1.06) brightness(1.04); }
+.leaflet-container { font-family: var(--font-body); background: var(--color-bg); }
+.leaflet-control-attribution {
+  font-size: 9px; border-radius: 0; background: rgba(243, 242, 242, 0.9);
+}
+.leaflet-control-attribution a { color: var(--color-neutral-700); }
+.leaflet-bar, .leaflet-bar a { border-radius: 0 !important; border-color: var(--color-divider); }
+.leaflet-bar a { color: var(--color-text); font-weight: 800; }
+.leaflet-bar a:hover { background: var(--color-surface); color: var(--color-accent); }
+
+.pin {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--color-accent); color: var(--color-bg);
+  font-family: var(--font-body); font-weight: 800;
+  border: 2px solid var(--color-text); cursor: pointer;
+}
+.pin:hover { background: var(--color-accent-600); }
+
+.leaflet-popup-content-wrapper, .leaflet-popup-tip {
+  border-radius: 0; background: var(--color-bg); color: var(--color-text);
+  box-shadow: 0 12px 32px rgba(45, 43, 43, 0.28); border: 2px solid var(--color-text);
+}
+.leaflet-popup-content { margin: 0; width: 186px !important; }
+.pop-h { padding: 10px 12px; border-bottom: 2px solid var(--color-divider); }
+.pop-city { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
+.pop-n { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--color-neutral-600); margin-top: 2px; }
+.pop-p {
+  display: block; width: 100%; text-align: left; background: transparent; border: 0;
+  border-bottom: 1px solid var(--color-rule); padding: 9px 12px; font-family: inherit;
+  font-size: 13px; font-weight: 600; color: var(--color-text); cursor: pointer;
+}
+.pop-p:last-child { border-bottom: 0; }
+.pop-p:hover { background: var(--color-surface); color: var(--color-accent-700); }

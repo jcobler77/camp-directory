@@ -1,0 +1,27 @@
+# Render Blueprint — deploys the app + a persistent disk straight from GitHub.
+# New → Blueprint → pick this repo. Render reads this file and provisions
+# everything. Set CAMP_HOME_TOKEN in the dashboard (it's marked sync:false).
+services:
+  - type: web
+    name: pastors-camp-directory
+    runtime: node
+    plan: starter # a persistent disk requires a paid instance (free has none)
+    region: oregon
+    branch: claude/session-o3h4ib
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /c/demo
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CAMP_DATA_DIR
+        value: /var/data
+      # Your real, unguessable camp token — the bare domain redirects here.
+      # Set the value in the Render dashboard.
+      - key: CAMP_HOME_TOKEN
+        sync: false
+    disk:
+      name: camp-data
+      mountPath: /var/data # camp JSON + uploaded photos live here, persistently
+      sizeGB: 1

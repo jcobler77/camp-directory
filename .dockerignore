@@ -1,0 +1,9 @@
+node_modules
+.next
+data
+.git
+.gitignore
+npm-debug.log*
+design_handoff_camp_directory
+README.md
+DEPLOY.md
