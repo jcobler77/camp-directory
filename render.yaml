@@ -8,7 +8,9 @@ services:
     plan: starter # a persistent disk requires a paid instance (free has none)
     region: oregon
     branch: claude/session-o3h4ib
-    buildCommand: npm ci && npm run build
+    # --include=dev forces devDependencies (typescript, @types) to install even
+    # though NODE_ENV=production is set below — Next needs them to build.
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run start
     healthCheckPath: /c/demo
     autoDeploy: true
