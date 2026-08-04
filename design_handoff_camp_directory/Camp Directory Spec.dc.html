@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/modernist-20871384-0237-4ead-99c5-f779dc97802f/styles.css" />
+<script src="_ds/modernist-20871384-0237-4ead-99c5-f779dc97802f/_ds_bundle.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" />
+<style>
+  doc-page:not(:defined) { visibility:hidden }
+  body { font-family:var(--font-body); color:var(--color-text); }
+  a { color:var(--color-accent-700); text-decoration:none; }
+  a:hover { color:var(--color-accent); }
+  *, *::before, *::after { box-sizing:border-box; }
+</style>
+<script src="./doc-page.js"></script>
+</helmet>
+
+<doc-page margin="0.8in">
+  <div style="display:flex;flex-direction:column;gap:6px;padding-bottom:14px;border-bottom:2px solid var(--color-divider)">
+    <div style="font-size:10.5pt;letter-spacing:0.16em;text-transform:uppercase;font-weight:600;color:var(--color-neutral-600)">Build spec — v1</div>
+    <h1 style="font-size:30pt;font-weight:800;letter-spacing:-0.02em;line-height:1.05;margin:0">Pastor's Camp Directory</h1>
+    <div style="font-size:12pt">A mobile web app for roughly 40 attendees to share contact details, put faces to names, and export the whole camp into their phone's address book.</div>
+  </div>
+
+  <h2 style="font-size:15pt;font-weight:800;letter-spacing:0.02em;text-transform:uppercase;margin:26px 0 10px">1. Shape of the thing</h2>
+  <p style="font-size:11.5pt;line-height:1.6;margin:0 0 10px">One responsive web app, no native build, no app store. Entry is a QR code on a poster at the lodge: the code opens a single unguessable URL (<code style="font-family:ui-monospace,monospace;font-size:10.5pt">/c/&lt;camp-token&gt;</code>). No accounts, no passwords. Anyone holding the link can read the directory and add themselves.</p>
+  <p style="font-size:11.5pt;line-height:1.6;margin:0 0 10px">A person's own record is claimed by a signed cookie or localStorage token issued on first submit, so they can come back and edit their card from the same phone. A short "email me my edit link" fallback covers a new device.</p>
+  <p style="font-size:11.5pt;line-height:1.6;margin:0">Everything a person submits is visible to everyone else with the link. That's stated plainly on the join screen; there are no per-field privacy toggles in v1.</p>
+
+  <h2 style="font-size:15pt;font-weight:800;letter-spacing:0.02em;text-transform:uppercase;margin:26px 0 10px">2. Data model</h2>
+  <table style="width:100%;border-collapse:collapse;font-size:11pt">
+    <thead>
+      <tr>
+        <th style="text-align:left;padding:8px 10px 8px 0;border-bottom:2px solid var(--color-divider);font-size:10pt;letter-spacing:0.12em;text-transform:uppercase">Field</th>
+        <th style="text-align:left;padding:8px 10px;border-bottom:2px solid var(--color-divider);font-size:10pt;letter-spacing:0.12em;text-transform:uppercase">Type</th>
+        <th style="text-align:left;padding:8px 0 8px 10px;border-bottom:2px solid var(--color-divider);font-size:10pt;letter-spacing:0.12em;text-transform:uppercase">Rule</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td style="padding:7px 10px 7px 0;border-bottom:1px solid rgba(32,30,29,0.15);font-weight:600">name</td><td style="padding:7px 10px;border-bottom:1px solid rgba(32,30,29,0.15)">string</td><td style="padding:7px 0 7px 10px;border-bottom:1px solid rgba(32,30,29,0.15)">Required</td></tr>
+      <tr><td style="padding:7px 10px 7px 0;border-bottom:1px solid rgba(32,30,29,0.15);font-weight:600">photo</td><td style="padding:7px 10px;border-bottom:1px solid rgba(32,30,29,0.15)">image</td><td style="padding:7px 0 7px 10px;border-bottom:1px solid rgba(32,30,29,0.15)">Required. Camera capture or library</td></tr>
+      <tr><td style="padding:7px 10px 7px 0;border-bottom:1px solid rgba(32,30,29,0.15);font-weight:600">phone</td><td style="padding:7px 10px;border-bottom:1px solid rgba(32,30,29,0.15)">E.164</td><td style="padding:7px 0 7px 10px;border-bottom:1px solid rgba(32,30,29,0.15)">One of phone / email / instagram required</td></tr>
+      <tr><td style="padding:7px 10px 7px 0;border-bottom:1px solid rgba(32,30,29,0.15);font-weight:600">email</td><td style="padding:7px 10px;border-bottom:1px solid rgba(32,30,29,0.15)">string</td><td style="padding:7px 0 7px 10px;border-bottom:1px solid rgba(32,30,29,0.15)">Optional</td></tr>
+      <tr><td style="padding:7px 10px 7px 0;border-bottom:1px solid rgba(32,30,29,0.15);font-weight:600">instagram</td><td style="padding:7px 10px;border-bottom:1px solid rgba(32,30,29,0.15)">handle</td><td style="padding:7px 0 7px 10px;border-bottom:1px solid rgba(32,30,29,0.15)">Store bare handle, render with @</td></tr>
+      <tr><td style="padding:7px 10px 7px 0;border-bottom:1px solid rgba(32,30,29,0.15);font-weight:600">church</td><td style="padding:7px 10px;border-bottom:1px solid rgba(32,30,29,0.15)">string</td><td style="padding:7px 0 7px 10px;border-bottom:1px solid rgba(32,30,29,0.15)">Optional</td></tr>
+      <tr><td style="padding:7px 10px 7px 0;border-bottom:1px solid rgba(32,30,29,0.15);font-weight:600">spouse_id</td><td style="padding:7px 10px;border-bottom:1px solid rgba(32,30,29,0.15)">ref</td><td style="padding:7px 0 7px 10px;border-bottom:1px solid rgba(32,30,29,0.15)">Optional. Self-referential, written both ways on save</td></tr>
+      <tr><td style="padding:7px 10px 7px 0;border-bottom:1px solid rgba(32,30,29,0.15);font-weight:600">city</td><td style="padding:7px 10px;border-bottom:1px solid rgba(32,30,29,0.15)">string</td><td style="padding:7px 0 7px 10px;border-bottom:1px solid rgba(32,30,29,0.15)">Optional. Free text, geocoded for the towns view</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:11pt;line-height:1.6;margin:12px 0 0;color:var(--color-neutral-700)">Photos: resize client-side to a 1024px square before upload, strip EXIF, store two derivatives (1024 and 256). Cap the original at 10 MB.</p>
+
+  <h2 style="font-size:15pt;font-weight:800;letter-spacing:0.02em;text-transform:uppercase;margin:26px 0 10px">3. Screens</h2>
+  <p style="font-size:11.5pt;line-height:1.6;margin:0 0 10px"><strong>Welcome.</strong> What this is, two actions: add me, or look around first.</p>
+  <p style="font-size:11.5pt;line-height:1.6;margin:0 0 10px"><strong>Join.</strong> Three steps — selfie, who you are, how to reach you — with a progress rule. Validation fires per step. A one-screen variant of the same form is in the prototype behind the <code style="font-family:ui-monospace,monospace;font-size:10.5pt">joinFlow</code> tweak; pick one before build.</p>
+  <p style="font-size:11.5pt;line-height:1.6;margin:0 0 10px"><strong>Everyone.</strong> Search plus three view modes: Faces (3-up photo grid), List (avatar, name, church and town), Cards (one big card at a time). Faces is the default. Search matches name, church and town.</p>
+  <p style="font-size:11.5pt;line-height:1.6;margin:0 0 10px"><strong>Person.</strong> Full-width photo, name, church, town, then tap rows: call, text, email, Instagram. One primary action, "Add to my contacts", which downloads that person's .vcf.</p>
+  <p style="font-size:11.5pt;line-height:1.6;margin:0 0 10px"><strong>Schedule.</strong> Static per-day list, dark day headers. Content supplied by the organizer.</p>
+  <p style="font-size:11.5pt;line-height:1.6;margin:0 0 10px"><strong>Towns.</strong> A pannable, zoomable Leaflet map on OpenStreetMap tiles, tiles filtered to grayscale, bounds fit to the attendee set. One red hotspot pin per town carrying the head count; tapping it opens a list of the campers there, and tapping a name opens that person's card. Coordinates come from geocoding the free-text city on save, cached on the record.</p>
+
+  <p style="font-size:11.5pt;line-height:1.6;margin:0 0 10px"><strong>Couples.</strong> Spouses stay separate records — separate photos, separate contact cards — linked by <code style="font-family:ui-monospace,monospace;font-size:10.5pt">spouse_id</code>. During join, a picker lists everyone already in the directory; selecting one writes the link on both records. A couple reads as a "&amp;" corner mark in Faces, a "Here with…" line in List and Cards, and a tappable partner row at the top of each person's card. Handle the case where the spouse joins second: the picker offers the free-text name, held as a pending link and resolved when a matching record appears.</p>
+  <p style="font-size:11.5pt;line-height:1.6;margin:0 0 10px"><strong>Photos.</strong> Shared upload roll, two-up grid, newest first. Same upload pipeline as selfies.</p>
+  <p style="font-size:11.5pt;line-height:1.6;margin:0"><strong>You / Organizer.</strong> Your own card with an edit action. Organizers additionally see joined and missing counts, a roster list with a nudge action, and a full roster export.</p>
+
+  <h2 style="font-size:15pt;font-weight:800;letter-spacing:0.02em;text-transform:uppercase;margin:26px 0 10px">4. vCard export</h2>
+  <p style="font-size:11.5pt;line-height:1.6;margin:0 0 10px">Two endpoints, both returning <code style="font-family:ui-monospace,monospace;font-size:10.5pt">text/vcard</code> with a <code style="font-family:ui-monospace,monospace;font-size:10.5pt">Content-Disposition: attachment</code> filename:</p>
+  <p style="font-size:11.5pt;line-height:1.6;margin:0 0 10px"><code style="font-family:ui-monospace,monospace;font-size:10.5pt">GET /c/&lt;token&gt;/person/&lt;id&gt;.vcf</code> — one contact.<br /><code style="font-family:ui-monospace,monospace;font-size:10.5pt">GET /c/&lt;token&gt;/all.vcf</code> — every joined attendee, concatenated.</p>
+  <p style="font-size:11.5pt;line-height:1.6;margin:0 0 10px">Emit vCard 3.0 for the widest phone support. Include <code style="font-family:ui-monospace,monospace;font-size:10.5pt">N</code>, <code style="font-family:ui-monospace,monospace;font-size:10.5pt">FN</code>, <code style="font-family:ui-monospace,monospace;font-size:10.5pt">ORG</code>, <code style="font-family:ui-monospace,monospace;font-size:10.5pt">TEL;TYPE=CELL</code>, <code style="font-family:ui-monospace,monospace;font-size:10.5pt">EMAIL</code>, <code style="font-family:ui-monospace,monospace;font-size:10.5pt">ADR</code>, <code style="font-family:ui-monospace,monospace;font-size:10.5pt">X-SOCIALPROFILE;TYPE=instagram</code>, a <code style="font-family:ui-monospace,monospace;font-size:10.5pt">NOTE</code> naming the camp and date, and the selfie as a base64 <code style="font-family:ui-monospace,monospace;font-size:10.5pt">PHOTO;ENCODING=b;TYPE=JPEG</code> from the 256px derivative. Use CRLF line endings and fold lines at 75 octets.</p>
+  <p style="font-size:11.5pt;line-height:1.6;margin:0">Test the bulk file on both iOS Contacts and Android — iOS prompts once for a multi-contact file, Android varies by OEM. Keep the total under about 4 MB, which the 256px photos comfortably allow for 40 people.</p>
+
+  <h2 style="font-size:15pt;font-weight:800;letter-spacing:0.02em;text-transform:uppercase;margin:26px 0 10px">5. Non-negotiables</h2>
+  <p style="font-size:11.5pt;line-height:1.6;margin:0 0 8px">Mobile first at 390px; everything above that is the same layout centered. Tap targets never below 44px. Camera capture must work in mobile Safari (<code style="font-family:ui-monospace,monospace;font-size:10.5pt">&lt;input type="file" accept="image/*" capture="user"&gt;</code>). Works on lodge wifi, so no heavy client bundle and no blocking font load. Visual style follows Modernist: Archivo throughout, red on light ground, zero corner radius, 2px rules, labels flush left.</p>
+
+  <h2 style="font-size:15pt;font-weight:800;letter-spacing:0.02em;text-transform:uppercase;margin:26px 0 10px">6. Open questions</h2>
+  <p style="font-size:11.5pt;line-height:1.6;margin:0 0 8px">How long does the link stay live after camp, and does anything get deleted? Can attendees remove themselves later? Who counts as an organizer, and how do they get that view? Should the photo wall be moderated?</p>
+</doc-page>
+
+</x-dc>
+</body>
+</html>

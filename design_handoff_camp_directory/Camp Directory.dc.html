@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/modernist-20871384-0237-4ead-99c5-f779dc97802f/styles.css" />
+<script src="_ds/modernist-20871384-0237-4ead-99c5-f779dc97802f/_ds_bundle.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" />
+<style>
+  body { margin:0; background:var(--color-text); font-family:var(--font-body); }
+  a { color:var(--color-accent-700); text-decoration:none; }
+  a:hover { color:var(--color-accent); }
+  ::selection { background:var(--color-accent-300); }
+  :focus-visible { outline:2px solid var(--color-accent); outline-offset:2px; }
+  *, *::before, *::after { box-sizing:border-box; }
+  .scr::-webkit-scrollbar { width:0; }
+</style>
+</helmet>
+
+<div style="min-height:100vh;background:var(--color-text);display:flex;flex-direction:column;align-items:center;gap:20px;padding:28px 16px 48px;font-family:var(--font-body)">
+
+  <div style="width:390px;max-width:100%;display:flex;flex-direction:column;gap:4px">
+    <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:var(--color-accent-500);font-weight:600">Prototype — mobile</div>
+    <div style="font-size:18px;font-weight:800;color:var(--color-bg);letter-spacing:-0.01em">Pastor's Camp @ Camp of the Boulder</div>
+  </div>
+
+  <div style="width:390px;max-width:100%;height:788px;background:var(--color-bg);color:var(--color-text);display:flex;flex-direction:column;overflow:hidden;position:relative;box-shadow:0 12px 32px rgba(45,43,43,0.5)">
+
+    <sc-if value="{{ isWelcome }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:40px 24px 28px">
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <div style="width:56px;height:56px;background:var(--color-accent)"></div>
+          <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;font-weight:600;color:var(--color-neutral-600)">Camp of the Boulder</div>
+          <div style="font-size:40px;font-weight:800;line-height:1.02;letter-spacing:-0.02em">Pastor's Camp Directory</div>
+          <div style="height:2px;background:var(--color-divider)"></div>
+          <div style="font-size:16px;line-height:1.5;max-width:300px">You just spent a week with forty people you'd never met. Put a face to every name, and take the whole camp home in your contacts.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <button type="button" onClick="{{ startJoin }}" style="width:100%;background:var(--color-accent);color:var(--color-bg);border:0;padding:16px 18px;font-family:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer" style-hover="background:var(--color-accent-600)">Add me to the directory</button>
+          <button type="button" onClick="{{ browse }}" style="width:100%;background:transparent;color:var(--color-text);border:2px solid var(--color-text);padding:14px 18px;font-family:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer" style-hover="background:var(--color-surface)">Just look around first</button>
+          <div style="font-size:12px;color:var(--color-neutral-600);padding-top:4px">No account, no password. Everything you add is visible to the other campers.</div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isJoin }}">
+      <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+        <div style="padding:18px 20px 14px;border-bottom:2px solid var(--color-divider);display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+            <div style="font-size:22px;font-weight:800;letter-spacing:-0.015em">{{ stepTitle }}</div>
+            <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600;color:var(--color-neutral-600)">{{ stepMeta }}</div>
+          </div>
+          <div style="height:4px;background:var(--color-neutral-300)"><div style="height:4px;background:var(--color-accent);width:{{ stepPct }}%"></div></div>
+        </div>
+
+        <div class="scr" style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:20px">
+
+          <sc-if value="{{ showPhotoStep }}">
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600">Selfie — required</div>
+              <div onClick="{{ takeSelfie }}" style="width:100%;aspect-ratio:1;background:var(--color-surface);border:2px solid var(--color-divider);display:flex;flex-direction:column;justify-content:flex-end;padding:16px;cursor:pointer;position:relative">
+                <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:800;color:var(--color-neutral-400)">{{ myInitials }}</div>
+                <div style="position:relative;font-size:14px;font-weight:600">{{ selfieLabel }}</div>
+              </div>
+              <div style="font-size:12px;color:var(--color-neutral-600)">Front camera, arm's length, whatever you're wearing right now. It only has to be recognizable.</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ showIdentityStep }}">
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <label style="display:flex;flex-direction:column;gap:6px">
+                <span style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600">Name — required</span>
+                <input value="{{ form.name }}" onChange="{{ setName }}" placeholder="Sam Whitfield" style="width:100%;background:var(--color-neutral-100);border:2px solid var(--color-divider);padding:12px;font-family:inherit;font-size:16px;color:var(--color-text);border-radius:0" />
+              </label>
+              <label style="display:flex;flex-direction:column;gap:6px">
+                <span style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600">Church or organization</span>
+                <input value="{{ form.church }}" onChange="{{ setChurch }}" placeholder="Living Water Foursquare" style="width:100%;background:var(--color-neutral-100);border:2px solid var(--color-divider);padding:12px;font-family:inherit;font-size:16px;color:var(--color-text);border-radius:0" />
+              </label>
+              <label style="display:flex;flex-direction:column;gap:6px">
+                <span style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600">Where you're from</span>
+                <input value="{{ form.city }}" onChange="{{ setCity }}" placeholder="Boise, ID" style="width:100%;background:var(--color-neutral-100);border:2px solid var(--color-divider);padding:12px;font-family:inherit;font-size:16px;color:var(--color-text);border-radius:0" />
+              </label>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ showContactStep }}">
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <div style="font-size:13px;line-height:1.5;background:var(--color-accent-100);border-left:2px solid var(--color-accent);padding:10px 12px">At least one way to reach you. Phone is what most people will use.</div>
+              <label style="display:flex;flex-direction:column;gap:6px">
+                <span style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600">Mobile</span>
+                <input value="{{ form.phone }}" onChange="{{ setPhone }}" placeholder="(208) 555-0142" style="width:100%;background:var(--color-neutral-100);border:2px solid var(--color-divider);padding:12px;font-family:inherit;font-size:16px;color:var(--color-text);border-radius:0" />
+              </label>
+              <label style="display:flex;flex-direction:column;gap:6px">
+                <span style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600">Email</span>
+                <input value="{{ form.email }}" onChange="{{ setEmail }}" placeholder="sam@livingwater.com" style="width:100%;background:var(--color-neutral-100);border:2px solid var(--color-divider);padding:12px;font-family:inherit;font-size:16px;color:var(--color-text);border-radius:0" />
+              </label>
+              <label style="display:flex;flex-direction:column;gap:6px">
+                <span style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600">Here with your spouse?</span>
+                <select value="{{ form.spouse }}" onChange="{{ setSpouse }}" style="width:100%;background:var(--color-neutral-100);border:2px solid var(--color-divider);padding:12px;font-family:inherit;font-size:16px;color:var(--color-text);border-radius:0;appearance:none">
+                  <option value="">Just me</option>
+                  <sc-for list="{{ attendees }}" as="a" hint-placeholder-count="3">
+                    <option value="{{ a.name }}">{{ a.name }}</option>
+                  </sc-for>
+                </select>
+                <span style="font-size:12px;color:var(--color-neutral-600)">Pick them from the list and you'll both show as a couple. Everyone still gets their own card and their own contact entry.</span>
+              </label>
+              <label style="display:flex;flex-direction:column;gap:6px">
+                <span style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600">Instagram</span>
+                <input value="{{ form.ig }}" onChange="{{ setIg }}" placeholder="@samwhitfield" style="width:100%;background:var(--color-neutral-100);border:2px solid var(--color-divider);padding:12px;font-family:inherit;font-size:16px;color:var(--color-text);border-radius:0" />
+              </label>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ joinError }}">
+            <div style="font-size:13px;font-weight:600;color:var(--color-accent-700);border-left:2px solid var(--color-accent);padding:8px 12px;background:var(--color-accent-100)">{{ joinError }}</div>
+          </sc-if>
+        </div>
+
+        <div style="border-top:2px solid var(--color-divider);padding:14px 20px 18px;display:flex;flex-direction:column;gap:10px">
+          <button type="button" onClick="{{ nextStep }}" style="width:100%;background:var(--color-accent);color:var(--color-bg);border:0;padding:16px 18px;font-family:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer" style-hover="background:var(--color-accent-600)">{{ nextLabel }}</button>
+          <button type="button" onClick="{{ backStep }}" style="width:100%;background:transparent;color:var(--color-neutral-600);border:0;padding:2px 0;font-family:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer">{{ backLabel }}</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isApp }}">
+      <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+
+        <div style="padding:16px 20px 12px;border-bottom:2px solid var(--color-divider);display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <div style="display:flex;flex-direction:column">
+            <div style="font-size:10px;letter-spacing:0.16em;text-transform:uppercase;font-weight:600;color:var(--color-neutral-600)">Pastor's Camp</div>
+            <div style="font-size:20px;font-weight:800;letter-spacing:-0.015em">{{ tabTitle }}</div>
+          </div>
+          <div style="font-size:11px;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;color:var(--color-neutral-600)">{{ tabCount }}</div>
+        </div>
+
+        <div class="scr" style="flex:1;overflow-y:auto">
+
+          <sc-if value="{{ isPeople }}">
+            <div style="display:flex;flex-direction:column">
+              <div style="display:flex;border-bottom:2px solid var(--color-divider)">
+                <button type="button" onClick="{{ viewGrid }}" style="flex:1;background:{{ gridBg }};color:{{ gridFg }};border:0;border-right:2px solid var(--color-divider);padding:11px 12px;font-family:inherit;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;text-align:left;cursor:pointer">Faces</button>
+                <button type="button" onClick="{{ viewList }}" style="flex:1;background:{{ listBg }};color:{{ listFg }};border:0;border-right:2px solid var(--color-divider);padding:11px 12px;font-family:inherit;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;text-align:left;cursor:pointer">List</button>
+                <button type="button" onClick="{{ viewCards }}" style="flex:1;background:{{ cardsBg }};color:{{ cardsFg }};border:0;padding:11px 12px;font-family:inherit;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;text-align:left;cursor:pointer">Cards</button>
+              </div>
+
+              <div style="padding:12px 20px;border-bottom:2px solid var(--color-divider)">
+                <input value="{{ query }}" onChange="{{ setQuery }}" placeholder="Search name, church, city" style="width:100%;background:var(--color-neutral-100);border:2px solid var(--color-divider);padding:10px 12px;font-family:inherit;font-size:15px;color:var(--color-text);border-radius:0" />
+              </div>
+
+              <sc-if value="{{ isGrid }}">
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;background:var(--color-divider);padding:2px">
+                  <sc-for list="{{ shown }}" as="p" hint-placeholder-count="9">
+                    <div onClick="{{ p.open }}" style="background:var(--color-surface);aspect-ratio:0.82;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;position:relative;overflow:hidden">
+                      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:var(--color-neutral-400)">{{ p.initials }}</div>
+                      <sc-if value="{{ p.hasSpouse }}">
+                        <div style="position:absolute;top:0;right:0;background:var(--color-accent);color:var(--color-bg);font-size:10px;font-weight:800;padding:3px 6px;line-height:1">&amp;</div>
+                      </sc-if>
+                      <div style="position:relative;background:var(--color-bg);border-top:2px solid var(--color-divider);padding:6px 7px;font-size:12px;font-weight:600;line-height:1.2">{{ p.first }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ isList }}">
+                <div style="display:flex;flex-direction:column">
+                  <sc-for list="{{ shown }}" as="p" hint-placeholder-count="8">
+                    <div onClick="{{ p.open }}" style="display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:2px solid rgba(32,30,29,0.15);cursor:pointer" style-hover="background:var(--color-surface)">
+                      <div style="width:48px;height:48px;flex:none;background:var(--color-surface);border:2px solid var(--color-divider);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:var(--color-neutral-600)">{{ p.initials }}</div>
+                      <div style="display:flex;flex-direction:column;min-width:0">
+                        <div style="font-size:16px;font-weight:600;letter-spacing:-0.01em">{{ p.name }}</div>
+                        <div style="font-size:12px;color:var(--color-neutral-600);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.sub }}</div>
+                        <sc-if value="{{ p.hasSpouse }}">
+                          <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;color:var(--color-accent-700)">{{ p.spouseLabel }}</div>
+                        </sc-if>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ isCards }}">
+                <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
+                  <div style="border:2px solid var(--color-divider);background:var(--color-neutral-100)">
+                    <div style="aspect-ratio:1.1;background:var(--color-surface);border-bottom:2px solid var(--color-divider);display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:800;color:var(--color-neutral-400)">{{ deck.initials }}</div>
+                    <div style="padding:16px;display:flex;flex-direction:column;gap:6px">
+                      <div style="font-size:24px;font-weight:800;letter-spacing:-0.015em">{{ deck.name }}</div>
+                      <div style="font-size:14px">{{ deck.church }}</div>
+                      <div style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-neutral-600);font-weight:600">{{ deck.city }}</div>
+                      <sc-if value="{{ deck.hasSpouse }}">
+                        <div style="font-size:13px;font-weight:600;color:var(--color-accent-700)">{{ deck.spouseLabel }}</div>
+                      </sc-if>
+                    </div>
+                    <div style="display:flex;border-top:2px solid var(--color-divider)">
+                      <button type="button" onClick="{{ deck.open }}" style="flex:1;background:var(--color-accent);color:var(--color-bg);border:0;padding:13px 16px;font-family:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer">Open card</button>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:12px;align-items:center">
+                    <button type="button" onClick="{{ prevCard }}" style="background:transparent;border:2px solid var(--color-text);color:var(--color-text);padding:11px 16px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer" style-hover="background:var(--color-surface)">Back</button>
+                    <button type="button" onClick="{{ nextCard }}" style="background:transparent;border:2px solid var(--color-text);color:var(--color-text);padding:11px 16px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer" style-hover="background:var(--color-surface)">Next face</button>
+                    <div style="font-size:12px;color:var(--color-neutral-600);font-weight:600">{{ deckMeta }}</div>
+                  </div>
+                </div>
+              </sc-if>
+
+              <div style="padding:20px;border-top:2px solid var(--color-divider);display:flex;flex-direction:column;gap:10px">
+                <button type="button" onClick="{{ downloadAll }}" style="width:100%;background:var(--color-text);color:var(--color-bg);border:0;padding:15px 18px;font-family:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer" style-hover="background:var(--color-neutral-800)">Download everyone (.vcf)</button>
+                <div style="font-size:12px;color:var(--color-neutral-600)">One file, {{ total }} contacts. Open it on your phone and your address book takes them all in at once.</div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isPerson }}">
+            <div style="display:flex;flex-direction:column">
+              <div style="padding:10px 20px;border-bottom:2px solid rgba(32,30,29,0.15)">
+                <button type="button" onClick="{{ closePerson }}" style="background:transparent;border:0;color:var(--color-accent-700);font-family:inherit;font-size:13px;font-weight:600;padding:0;cursor:pointer">← Back to everyone</button>
+              </div>
+              <div style="aspect-ratio:1;background:var(--color-surface);border-bottom:2px solid var(--color-divider);display:flex;align-items:center;justify-content:center;font-size:88px;font-weight:800;color:var(--color-neutral-400)">{{ person.initials }}</div>
+              <div style="padding:20px;display:flex;flex-direction:column;gap:8px;border-bottom:2px solid var(--color-divider)">
+                <div style="font-size:32px;font-weight:800;line-height:1.05;letter-spacing:-0.02em">{{ person.name }}</div>
+                <div style="font-size:15px">{{ person.church }}</div>
+                <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600;color:var(--color-neutral-600)">{{ person.city }}</div>
+              </div>
+              <sc-if value="{{ person.hasSpouse }}">
+                <div onClick="{{ person.openSpouse }}" style="display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:2px solid var(--color-divider);background:var(--color-accent-100);cursor:pointer" style-hover="background:var(--color-accent-200)">
+                  <div style="width:44px;height:44px;flex:none;background:var(--color-bg);border:2px solid var(--color-divider);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--color-neutral-600)">{{ person.spouseInitials }}</div>
+                  <div style="display:flex;flex-direction:column">
+                    <div style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600;color:var(--color-neutral-600)">Here together</div>
+                    <div style="font-size:16px;font-weight:600">{{ person.spouse }}</div>
+                  </div>
+                </div>
+              </sc-if>
+              <div style="display:flex;flex-direction:column">
+                <a href="{{ person.tel }}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 20px;border-bottom:2px solid rgba(32,30,29,0.15);color:var(--color-text)">
+                  <span style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600;color:var(--color-neutral-600)">Call</span>
+                  <span style="font-size:16px;font-weight:600">{{ person.phone }}</span>
+                </a>
+                <a href="{{ person.sms }}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 20px;border-bottom:2px solid rgba(32,30,29,0.15);color:var(--color-text)">
+                  <span style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600;color:var(--color-neutral-600)">Text</span>
+                  <span style="font-size:16px;font-weight:600">{{ person.phone }}</span>
+                </a>
+                <a href="{{ person.mailto }}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 20px;border-bottom:2px solid rgba(32,30,29,0.15);color:var(--color-text)">
+                  <span style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600;color:var(--color-neutral-600)">Email</span>
+                  <span style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ person.email }}</span>
+                </a>
+                <a href="{{ person.igUrl }}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 20px;border-bottom:2px solid var(--color-divider);color:var(--color-text)">
+                  <span style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600;color:var(--color-neutral-600)">Instagram</span>
+                  <span style="font-size:16px;font-weight:600">{{ person.ig }}</span>
+                </a>
+              </div>
+              <div style="padding:20px;display:flex;flex-direction:column;gap:10px">
+                <button type="button" onClick="{{ savePerson }}" style="width:100%;background:var(--color-accent);color:var(--color-bg);border:0;padding:16px 18px;font-family:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer" style-hover="background:var(--color-accent-600)">Add to my contacts</button>
+                <div style="font-size:12px;color:var(--color-neutral-600)">Downloads a single contact card with the photo attached.</div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isSchedule }}">
+            <div style="display:flex;flex-direction:column">
+              <sc-for list="{{ schedule }}" as="d" hint-placeholder-count="3">
+                <div style="display:flex;flex-direction:column">
+                  <div style="padding:14px 20px;background:var(--color-text);color:var(--color-bg);display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+                    <div style="font-size:18px;font-weight:800;letter-spacing:-0.01em">{{ d.day }}</div>
+                    <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600;color:var(--color-neutral-400)">{{ d.date }}</div>
+                  </div>
+                  <sc-for list="{{ d.items }}" as="s" hint-placeholder-count="4">
+                    <div style="display:flex;gap:14px;padding:13px 20px;border-bottom:2px solid rgba(32,30,29,0.15)">
+                      <div style="width:66px;flex:none;font-size:12px;font-weight:600;letter-spacing:0.04em;color:var(--color-neutral-600);padding-top:2px">{{ s.time }}</div>
+                      <div style="display:flex;flex-direction:column;gap:2px">
+                        <div style="font-size:15px;font-weight:600">{{ s.title }}</div>
+                        <div style="font-size:12px;color:var(--color-neutral-600)">{{ s.where }}</div>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-for>
+              <div style="padding:20px;font-size:12px;color:var(--color-neutral-600)">Placeholder schedule — send me the real one and I'll drop it in.</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isMap }}">
+            <div style="height:100%;display:flex;flex-direction:column">
+              <iframe src="towns-map.html" title="Where we're from" style="flex:1;width:100%;border:0;display:block;background:var(--color-bg)"></iframe>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isPhotos }}">
+            <div style="display:flex;flex-direction:column">
+              <div style="padding:16px 20px;border-bottom:2px solid var(--color-divider);display:flex;flex-direction:column;gap:12px">
+                <div style="font-size:14px;line-height:1.5">Everything anyone shot this week, in one roll. Long-press to save a photo to your phone.</div>
+                <button type="button" onClick="{{ noop }}" style="align-self:flex-start;background:var(--color-accent);color:var(--color-bg);border:0;padding:12px 16px;font-family:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer" style-hover="background:var(--color-accent-600)">Add photos</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--color-divider);padding:2px">
+                <sc-for list="{{ photos }}" as="ph" hint-placeholder-count="6">
+                  <div style="background:var(--color-surface);aspect-ratio:1;display:flex;flex-direction:column;justify-content:flex-end;padding:10px">
+                    <div style="font-size:11px;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;color:var(--color-neutral-600)">{{ ph.by }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="padding:20px;font-size:12px;color:var(--color-neutral-600)">Photo placeholders — real images drop straight in.</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isMe }}">
+            <div style="display:flex;flex-direction:column">
+              <sc-if value="{{ joined }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex;flex-direction:column">
+                  <div style="display:flex;gap:16px;padding:20px;border-bottom:2px solid var(--color-divider);align-items:center">
+                    <div style="width:84px;height:84px;flex:none;background:var(--color-surface);border:2px solid var(--color-divider);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:var(--color-neutral-600)">{{ myInitials }}</div>
+                    <div style="display:flex;flex-direction:column;gap:2px">
+                      <div style="font-size:22px;font-weight:800;letter-spacing:-0.015em">{{ me.name }}</div>
+                      <div style="font-size:14px">{{ me.church }}</div>
+                      <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600;color:var(--color-neutral-600)">{{ me.city }}</div>
+                    </div>
+                  </div>
+                  <div style="padding:20px;display:flex;flex-direction:column;gap:10px;border-bottom:2px solid var(--color-divider)">
+                    <button type="button" onClick="{{ startJoin }}" style="width:100%;background:transparent;border:2px solid var(--color-text);color:var(--color-text);padding:14px 18px;font-family:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer" style-hover="background:var(--color-surface)">Edit what people see</button>
+                    <div style="font-size:12px;color:var(--color-neutral-600)">Your phone, email and Instagram are visible to all {{ total }} campers.</div>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ notJoined }}">
+                <div style="padding:20px;display:flex;flex-direction:column;gap:12px;border-bottom:2px solid var(--color-divider)">
+                  <div style="font-size:18px;font-weight:800">You're not in the directory yet</div>
+                  <div style="font-size:14px;line-height:1.5">Forty people just met you this week. Give them a way to find you again.</div>
+                  <button type="button" onClick="{{ startJoin }}" style="width:100%;background:var(--color-accent);color:var(--color-bg);border:0;padding:15px 18px;font-family:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer" style-hover="background:var(--color-accent-600)">Add me to the directory</button>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ showAdmin }}">
+                <div style="display:flex;flex-direction:column">
+                  <div style="padding:14px 20px;background:var(--color-text);color:var(--color-bg);font-size:11px;letter-spacing:0.16em;text-transform:uppercase;font-weight:600">Organizer view</div>
+                  <div style="display:flex;border-bottom:2px solid var(--color-divider)">
+                    <div style="flex:1;padding:16px 20px;border-right:2px solid var(--color-divider);display:flex;flex-direction:column">
+                      <div style="font-size:32px;font-weight:800;letter-spacing:-0.02em">{{ total }}</div>
+                      <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600;color:var(--color-neutral-600)">Joined</div>
+                    </div>
+                    <div style="flex:1;padding:16px 20px;display:flex;flex-direction:column">
+                      <div style="font-size:32px;font-weight:800;letter-spacing:-0.02em;color:var(--color-accent)">{{ missingCount }}</div>
+                      <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600;color:var(--color-neutral-600)">Still missing</div>
+                    </div>
+                  </div>
+                  <sc-for list="{{ missing }}" as="m" hint-placeholder-count="4">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 20px;border-bottom:2px solid rgba(32,30,29,0.15)">
+                      <div style="font-size:15px;font-weight:600">{{ m.name }}</div>
+                      <div style="font-size:12px;font-weight:600;color:var(--color-accent-700)">Nudge</div>
+                    </div>
+                  </sc-for>
+                  <div style="padding:20px;display:flex;flex-direction:column;gap:10px">
+                    <button type="button" onClick="{{ downloadAll }}" style="width:100%;background:var(--color-text);color:var(--color-bg);border:0;padding:15px 18px;font-family:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer" style-hover="background:var(--color-neutral-800)">Export the roster (.vcf)</button>
+                    <div style="font-size:12px;color:var(--color-neutral-600)">The QR poster at the lodge door points here. Reprint it from the organizer email.</div>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+        </div>
+
+        <div style="border-top:2px solid var(--color-divider);display:flex;background:var(--color-bg)">
+          <button type="button" onClick="{{ goPeople }}" style="flex:1;background:transparent;border:0;border-top:4px solid {{ tPeople }};padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:{{ cPeople }};cursor:pointer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+            People
+          </button>
+          <button type="button" onClick="{{ goSchedule }}" style="flex:1;background:transparent;border:0;border-top:4px solid {{ tSchedule }};padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:{{ cSchedule }};cursor:pointer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><rect x="3" y="4" width="18" height="17" /><path d="M8 2v4M16 2v4M3 10h18" /></svg>
+            Schedule
+          </button>
+          <button type="button" onClick="{{ goMap }}" style="flex:1;background:transparent;border:0;border-top:4px solid {{ tMap }};padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:{{ cMap }};cursor:pointer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg>
+            Towns
+          </button>
+          <button type="button" onClick="{{ goPhotos }}" style="flex:1;background:transparent;border:0;border-top:4px solid {{ tPhotos }};padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:{{ cPhotos }};cursor:pointer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><rect x="3" y="3" width="18" height="18" /><circle cx="9" cy="9" r="2" /><path d="m21 15-5-5L5 21" /></svg>
+            Photos
+          </button>
+          <button type="button" onClick="{{ goMe }}" style="flex:1;background:transparent;border:0;border-top:4px solid {{ tMe }};padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:{{ cMe }};cursor:pointer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="10" r="3" /><path d="M6.5 20.5a7 7 0 0 1 11 0" /></svg>
+            Me
+          </button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ toast }}">
+      <div style="position:absolute;left:16px;right:16px;bottom:88px;background:var(--color-text);color:var(--color-bg);padding:13px 16px;font-size:13px;font-weight:600;box-shadow:0 12px 32px rgba(45,43,43,0.4)">{{ toast }}</div>
+    </sc-if>
+  </div>
+
+  <div style="width:390px;max-width:100%;font-size:12px;line-height:1.6;color:var(--color-neutral-500)">Selfies and camp photos show as placeholders — I can't generate images. Drop real ones in and they take the same frames. Developer spec: <a href="Camp Directory Spec.dc.html" style="color:var(--color-accent-500)">Camp Directory Spec</a>.</div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:440,&quot;height&quot;:940},&quot;joinFlow&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;stepped&quot;,&quot;single&quot;],&quot;default&quot;:&quot;stepped&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Variations&quot;},&quot;directoryView&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;grid&quot;,&quot;list&quot;,&quot;cards&quot;],&quot;default&quot;:&quot;grid&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Variations&quot;},&quot;showOrganizer&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Variations&quot;}}">
+const RAW = [
+  ["Marcus Ellery","Boulder Creek Fellowship","Ketchum, ID","(208) 555-0142","marcus@bouldercreek.org","@marcusellery"],
+  ["Dana Whitfield","Living Water Foursquare","Boise, ID","(208) 555-0198","dana@livingwater.com","@danawhit","Ellis Barrow"],
+  ["Reuben Ortiz","Casa de Paz","Nampa, ID","(208) 555-0233","reuben@casadepaz.org","@pastorreuben"],
+  ["Priya Raman","Cornerstone Chapel","Spokane, WA","(509) 555-0177","priya@cornerstone.church","@priyaraman"],
+  ["Tom Aldridge","Grace Harbor","Coeur d'Alene, ID","(208) 555-0119","tom@graceharbor.org","@tomaldridge"],
+  ["Bethany Cole","Riverbend Community","Bend, OR","(541) 555-0164","bethany@riverbend.cc","@bethcole","Josiah Frame"],
+  ["Samuel Kanu","New Hope Assembly","Portland, OR","(503) 555-0155","samuel@newhopepdx.org","@samuelkanu"],
+  ["Lena Vogt","Foothills Church","Missoula, MT","(406) 555-0102","lena@foothills.church","@lenavogt"],
+  ["Andre Pace","Southside Vineyard","Salt Lake City, UT","(801) 555-0140","andre@southside.org","@andrepace"],
+  ["Grace Nakamura","Harbor Light","Seattle, WA","(206) 555-0188","grace@harborlight.org","@gracenak"],
+  ["Ellis Barrow","Living Water Foursquare","Boise, ID","(208) 555-0121","ellis@livingwater.com","@ellisbarrow","Dana Whitfield"],
+  ["Maria Delgado","Iglesia Vida Nueva","Twin Falls, ID","(208) 555-0175","maria@vidanueva.org","@mariadelgado"],
+  ["Josiah Frame","Riverbend Community","Bend, OR","(541) 555-0136","josiah@riverbend.cc","@josiahframe","Bethany Cole"],
+  ["Naomi Bright","Wellspring Church","Spokane, WA","(509) 555-0149","naomi@wellspring.cc","@naomibright"],
+  ["Curtis Hale","Anchor Community","Kalispell, MT","(406) 555-0193","curtis@anchorcc.org","@curtishale"],
+  ["Adaeze Okoro","City on a Hill","Boise, ID","(208) 555-0158","ada@cityonahill.org","@adaokoro"],
+  ["Peter Lindqvist","Stonegate Chapel","Ogden, UT","(801) 555-0111","peter@stonegate.org","@plindqvist"],
+  ["Ruth Amaya","Camino de Fe","Caldwell, ID","(208) 555-0128","ruth@caminodefe.org","@ruthamaya"],
+  ["Silas Boone","Northfield Church","Great Falls, MT","(406) 555-0182","silas@northfield.church","@silasboone"],
+  ["Hana Petrov","Redeemer Downtown","Seattle, WA","(206) 555-0107","hana@redeemerdt.org","@hanapetrov"],
+  ["Wes Coburn","Sandpoint Fellowship","Sandpoint, ID","(208) 555-0166","wes@sandpointfellowship.org","@wescoburn"],
+  ["Imani Reeves","Set Free Ministries","Tacoma, WA","(253) 555-0173","imani@setfree.org","@imanireeves"]
+];
+
+const SCHEDULE = [
+  { day: "Monday", date: "Aug 10", items: [
+    { time: "3:00 PM", title: "Check-in and cabin assignments", where: "Lodge porch" },
+    { time: "6:00 PM", title: "Dinner", where: "Dining hall" },
+    { time: "7:30 PM", title: "Opening session", where: "Chapel" },
+    { time: "9:00 PM", title: "Fire pit, no agenda", where: "Lower field" } ] },
+  { day: "Tuesday", date: "Aug 11", items: [
+    { time: "7:30 AM", title: "Coffee and silence", where: "Lodge porch" },
+    { time: "9:00 AM", title: "Teaching: leading without running out", where: "Chapel" },
+    { time: "11:00 AM", title: "Table groups", where: "Wherever you land" },
+    { time: "2:00 PM", title: "Open afternoon", where: "Lake, trails, nap" },
+    { time: "7:30 PM", title: "Evening session", where: "Chapel" } ] },
+  { day: "Wednesday", date: "Aug 12", items: [
+    { time: "9:00 AM", title: "Closing session and commissioning", where: "Chapel" },
+    { time: "11:00 AM", title: "Group photo", where: "Boulder overlook" },
+    { time: "12:00 PM", title: "Lunch and send-off", where: "Dining hall" } ] }
+];
+
+const PHOTOS = [
+  { by: "Bethany C." }, { by: "Marcus E." }, { by: "Grace N." }, { by: "Wes C." },
+  { by: "Ruth A." }, { by: "Tom A." }, { by: "Imani R." }, { by: "Silas B." }
+];
+
+const MISSING = [{ name: "Owen Frame" }, { name: "Katya Bell" }, { name: "Devon Marsh" }, { name: "Lucia Ferrer" }];
+
+function initials(name) {
+  return name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+}
+
+class Component extends DCLogic {
+  state = {
+    screen: "welcome",
+    tab: "people",
+    view: null,
+    person: null,
+    deckIdx: 0,
+    step: 0,
+    query: "",
+    joined: false,
+    selfie: false,
+    toast: "",
+    form: { name: "", church: "", city: "", phone: "", email: "", ig: "", spouse: "" },
+    err: ""
+  };
+
+  people = RAW.map(r => ({ name: r[0], church: r[1], city: r[2], phone: r[3], email: r[4], ig: r[5], spouse: r[6] || "" }));
+
+  componentDidMount() {
+    this._msg = (e) => {
+      const d = e.data;
+      if (!d || d.type !== "openPerson") return;
+      const i = this.people.findIndex(p => p.name === d.name);
+      if (i >= 0) this.setState({ tab: "people", person: i, deckIdx: i });
+    };
+    window.addEventListener("message", this._msg);
+  }
+
+  componentWillUnmount() { window.removeEventListener("message", this._msg); }
+
+  flash(msg) {
+    clearTimeout(this._t);
+    this.setState({ toast: msg });
+    this._t = setTimeout(() => this.setState({ toast: "" }), 2600);
+  }
+
+  vcard(p) {
+    const parts = p.name.split(/\s+/);
+    const last = parts.length > 1 ? parts[parts.length - 1] : "";
+    const first = parts.slice(0, parts.length > 1 ? -1 : 1).join(" ");
+    return ["BEGIN:VCARD", "VERSION:3.0", "N:" + last + ";" + first + ";;;", "FN:" + p.name,
+      "ORG:" + p.church, "TEL;TYPE=CELL:" + p.phone, "EMAIL:" + p.email,
+      "ADR;TYPE=HOME:;;;" + p.city + ";;;", "X-SOCIALPROFILE;TYPE=instagram:https://instagram.com/" + p.ig.replace("@", ""),
+      p.spouse ? "X-ABRELATEDNAMES;TYPE=spouse:" + p.spouse : null,
+      "NOTE:Met at Pastor's Camp @ Camp of the Boulder, August 2026", "END:VCARD"].filter(Boolean).join("\r\n");
+  }
+
+  download(text, filename) {
+    const url = URL.createObjectURL(new Blob([text], { type: "text/vcard" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = filename; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  filtered() {
+    const q = this.state.query.trim().toLowerCase();
+    if (!q) return this.people;
+    return this.people.filter(p => (p.name + " " + p.church + " " + p.city).toLowerCase().includes(q));
+  }
+
+  renderVals() {
+    const s = this.state;
+    const flow = this.props.joinFlow || "stepped";
+    const stepped = flow === "stepped";
+    const view = s.view || this.props.directoryView || "grid";
+    const set = (k) => (e) => this.setState({ form: Object.assign({}, this.state.form, { [k]: e.target.value }) });
+    const decorate = (p, i) => Object.assign({}, p, {
+      initials: initials(p.name),
+      first: p.name.split(" ")[0],
+      sub: p.church + " · " + p.city,
+      hasSpouse: !!p.spouse,
+      spouse: p.spouse || "",
+      spouseInitials: p.spouse ? initials(p.spouse) : "",
+      spouseLabel: p.spouse ? "Here with " + p.spouse : "",
+      openSpouse: () => {
+        const j = this.people.findIndex(x => x.name === p.spouse);
+        if (j >= 0) this.setState({ person: j, deckIdx: j });
+      },
+      tel: "tel:" + p.phone.replace(/[^\d+]/g, ""),
+      sms: "sms:" + p.phone.replace(/[^\d+]/g, ""),
+      mailto: "mailto:" + p.email,
+      igUrl: "https://instagram.com/" + p.ig.replace("@", ""),
+      open: () => this.setState({ person: i, deckIdx: i })
+    });
+    const list = this.filtered();
+    const shown = list.map(p => decorate(p, this.people.indexOf(p)));
+    const deckPerson = this.people[s.deckIdx % this.people.length];
+
+    const counts = {};
+    this.people.forEach(p => { counts[p.city] = (counts[p.city] || 0) + 1; });
+    const max = Math.max.apply(null, Object.values(counts));
+    const cities = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).map(city => ({
+      city,
+      label: counts[city] === 1 ? "1 person" : counts[city] + " people",
+      pct: Math.round((counts[city] / max) * 100),
+      search: () => this.setState({ query: city, tab: "people", person: null })
+    }));
+
+    const tabTitles = { people: "Everyone", schedule: "This week", map: "Where we're from", photos: "The week in photos", me: "You" };
+    const tabCounts = { people: this.people.length + " campers", schedule: "3 days", map: cities.length + " towns", photos: PHOTOS.length + " photos", me: s.joined ? "In the directory" : "Not listed" };
+    const onTab = (t) => t === s.tab && s.person === null;
+    const tint = (t) => (onTab(t) ? "var(--color-accent)" : "transparent");
+    const ink = (t) => (onTab(t) ? "var(--color-text)" : "var(--color-neutral-500)");
+    const segBg = (v) => (view === v ? "var(--color-text)" : "var(--color-bg)");
+    const segFg = (v) => (view === v ? "var(--color-bg)" : "var(--color-neutral-600)");
+
+    const titles = ["Your selfie", "Who you are", "How to reach you"];
+    const stepTitle = stepped ? titles[s.step] : "Add yourself";
+    const stepPct = stepped ? Math.round(((s.step + 1) / 3) * 100) : 100;
+
+    return {
+      isWelcome: s.screen === "welcome",
+      isJoin: s.screen === "join",
+      isApp: s.screen === "app",
+      isPeople: s.tab === "people" && s.person === null,
+      isPerson: s.person !== null,
+      isSchedule: s.tab === "schedule" && s.person === null,
+      isMap: s.tab === "map" && s.person === null,
+      isPhotos: s.tab === "photos" && s.person === null,
+      isMe: s.tab === "me" && s.person === null,
+
+      isGrid: view === "grid", isList: view === "list", isCards: view === "cards",
+      gridBg: segBg("grid"), gridFg: segFg("grid"),
+      listBg: segBg("list"), listFg: segFg("list"),
+      cardsBg: segBg("cards"), cardsFg: segFg("cards"),
+      viewGrid: () => this.setState({ view: "grid" }),
+      viewList: () => this.setState({ view: "list" }),
+      viewCards: () => this.setState({ view: "cards" }),
+
+      shown, total: this.people.length, schedule: SCHEDULE, photos: PHOTOS, cities,
+      cityCount: cities.length,
+      query: s.query,
+      setQuery: (e) => this.setState({ query: e.target.value }),
+      person: s.person === null ? {} : decorate(this.people[s.person], s.person),
+      closePerson: () => this.setState({ person: null }),
+      savePerson: () => { const p = this.people[s.person]; this.download(this.vcard(p), p.name.replace(/\s+/g, "-") + ".vcf"); this.flash("Contact card downloaded"); },
+      downloadAll: () => { this.download(this.people.map(p => this.vcard(p)).join("\r\n"), "pastors-camp-2026.vcf"); this.flash(this.people.length + " contacts downloaded"); },
+
+      deck: Object.assign({}, decorate(deckPerson, s.deckIdx % this.people.length)),
+      deckMeta: (s.deckIdx % this.people.length + 1) + " of " + this.people.length,
+      nextCard: () => this.setState({ deckIdx: (s.deckIdx + 1) % this.people.length }),
+      prevCard: () => this.setState({ deckIdx: (s.deckIdx - 1 + this.people.length) % this.people.length }),
+
+      tabTitle: tabTitles[s.tab], tabCount: tabCounts[s.tab],
+      tPeople: tint("people"), cPeople: ink("people"),
+      tSchedule: tint("schedule"), cSchedule: ink("schedule"),
+      tMap: tint("map"), cMap: ink("map"),
+      tPhotos: tint("photos"), cPhotos: ink("photos"),
+      tMe: tint("me"), cMe: ink("me"),
+      goPeople: () => this.setState({ tab: "people", person: null }),
+      goSchedule: () => this.setState({ tab: "schedule", person: null }),
+      goMap: () => this.setState({ tab: "map", person: null }),
+      goPhotos: () => this.setState({ tab: "photos", person: null }),
+      goMe: () => this.setState({ tab: "me", person: null }),
+
+      startJoin: () => this.setState({ screen: "join", step: 0, err: "" }),
+      browse: () => this.setState({ screen: "app", tab: "people" }),
+      form: s.form,
+      setName: set("name"), setChurch: set("church"), setCity: set("city"),
+      setPhone: set("phone"), setEmail: set("email"), setIg: set("ig"), setSpouse: set("spouse"),
+      attendees: this.people.filter(p => !p.spouse).map(p => ({ name: p.name })),
+      myInitials: s.form.name ? initials(s.form.name) : "YOU",
+      me: { name: s.form.name || "You", church: s.form.church || "Add your church", city: s.form.city || "Add your town" },
+      joined: s.joined, notJoined: !s.joined,
+      selfieLabel: s.selfie ? "Photo added — tap to retake" : "Tap to take a selfie",
+      takeSelfie: () => { this.setState({ selfie: true }); this.flash("Camera opens here on a real phone"); },
+
+      showPhotoStep: stepped ? s.step === 0 : true,
+      showIdentityStep: stepped ? s.step === 1 : true,
+      showContactStep: stepped ? s.step === 2 : true,
+      stepTitle, stepPct,
+      stepMeta: stepped ? "Step " + (s.step + 1) + " of 3" : "One screen",
+      nextLabel: !stepped ? "Join the directory" : s.step === 2 ? "Join the directory" : "Next",
+      backLabel: !stepped || s.step === 0 ? "Not now" : "Back",
+      joinError: s.err,
+      nextStep: () => {
+        const f = this.state.form;
+        const last = !stepped || s.step === 2;
+        if (stepped && s.step === 0 && !this.state.selfie) return this.setState({ err: "A photo is required — it's the whole point." });
+        if (stepped && s.step === 1 && !f.name.trim()) return this.setState({ err: "We need your name." });
+        if (last) {
+          if (!this.state.selfie) return this.setState({ err: "A photo is required — it's the whole point." });
+          if (!f.name.trim()) return this.setState({ err: "We need your name." });
+          if (!f.phone.trim() && !f.email.trim() && !f.ig.trim()) return this.setState({ err: "Add at least one way to reach you." });
+          this.people = [{ name: f.name, church: f.church || "—", city: f.city || "—", phone: f.phone || "—", email: f.email || "—", ig: f.ig || "—", spouse: f.spouse || "" }].concat(this.people);
+          if (f.spouse) {
+            const j = this.people.findIndex(x => x.name === f.spouse);
+            if (j >= 0) this.people[j] = Object.assign({}, this.people[j], { spouse: f.name });
+          }
+          return this.setState({ joined: true, screen: "app", tab: "people", err: "", query: "" });
+        }
+        this.setState({ step: s.step + 1, err: "" });
+      },
+      backStep: () => {
+        if (!stepped || s.step === 0) return this.setState({ screen: s.joined ? "app" : "welcome", err: "" });
+        this.setState({ step: s.step - 1, err: "" });
+      },
+
+      showAdmin: this.props.showOrganizer !== false,
+      missing: MISSING, missingCount: MISSING.length,
+      toast: s.toast,
+      noop: () => this.flash("Photo picker opens here")
+    };
+  }
+}
+
+</script>
+</body>
+</html>
