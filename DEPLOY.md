@@ -60,6 +60,22 @@ Want a fresh token instead? Run: `node -e "console.log(require('crypto').randomB
 | `CAMP_NAME` | Header kicker + vCard NOTE for real camps (optional). | `Pastor's Camp 2026` |
 | `CAMP_DATE` | Date shown in the vCard NOTE (optional). | `August 2026` |
 | `CAMP_DEMO_TOKEN` | Which token gets the sample roster (optional). | `demo` |
+| `CAMP_ADMIN_KEY` | Unlocks the reset page `/c/<token>/reset`. Unset = reset disabled. | *(a long random string)* |
+
+---
+
+## Resetting a camp (clearing all entries)
+
+Set **`CAMP_ADMIN_KEY`** to a long random string in the Render dashboard, then visit:
+
+```
+https://<your-domain>/c/<token>/reset
+```
+
+Paste the admin key, tick the confirmation box, and **Reset the camp** — it deletes every
+attendee and uploaded photo for that camp and returns it to an empty directory (no undo,
+no redeploy). The endpoint returns 503 until `CAMP_ADMIN_KEY` is set, and 401 on a wrong
+key. Keep the key private — anyone with it and the camp URL can wipe the roster.
 
 ---
 

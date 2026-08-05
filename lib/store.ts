@@ -96,6 +96,47 @@ export async function readMedia(key: string): Promise<Buffer | null> {
   }
 }
 
+export async function deleteMedia(key: string): Promise<void> {
+  try {
+    await fs.unlink(mediaPath(key));
+  } catch {
+    /* already gone */
+  }
+}
+
+/**
+ * Wipe a camp back to its fresh state: remove every attendee and photo (and the
+ * photo files they reference on disk), then re-seed. The demo token repopulates
+ * its sample roster; every real token comes back empty.
+ */
+export async function resetCamp(
+  token: string
+): Promise<{ removedPeople: number; removedPhotos: number }> {
+  return mutateCamp(token, async (camp) => {
+    const removedPeople = camp.people.length;
+    const removedPhotos = camp.photos.filter((p) => p.media).length;
+
+    const keys = new Set<string>();
+    for (const p of camp.people) {
+      if (p.photo) keys.add(p.photo);
+      if (p.photoThumb) keys.add(p.photoThumb);
+    }
+    for (const ph of camp.photos) if (ph.media) keys.add(ph.media);
+    for (const k of keys) await deleteMedia(k);
+
+    const fresh = token === DEMO_TOKEN ? buildSeedCamp(token) : buildEmptyCamp(token);
+    camp.people = fresh.people;
+    camp.photos = fresh.photos;
+    camp.schedule = fresh.schedule;
+    camp.missing = fresh.missing;
+    camp.name = fresh.name;
+    camp.dateLabel = fresh.dateLabel;
+    camp.organizers = fresh.organizers;
+
+    return { removedPeople, removedPhotos };
+  });
+}
+
 // ---- Helpers ---------------------------------------------------------------
 
 export function newId(): string {
