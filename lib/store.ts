@@ -2,7 +2,7 @@ import { promises as fs } from "fs";
 import path from "path";
 import crypto from "crypto";
 import type { Camp, Person, PublicPerson } from "./types";
-import { buildSeedCamp, buildEmptyCamp } from "./seed";
+import { buildSeedCamp, buildEmptyCamp, HOME_SCHEDULE } from "./seed";
 
 // Only this token gets the populated showcase roster; every other (real,
 // unguessable) token starts empty. Override the demo token name via env.
@@ -45,11 +45,26 @@ async function writeCampFile(camp: Camp): Promise<void> {
 /** Load a camp, seeding a demo roster the first time a token is seen. */
 export async function getCamp(token: string): Promise<Camp> {
   await ensureDirs();
-  const existing = await readCampFile(token);
-  if (existing) return existing;
-  const seeded = token === DEMO_TOKEN ? buildSeedCamp(token) : buildEmptyCamp(token);
-  await writeCampFile(seeded);
-  return seeded;
+  let camp = await readCampFile(token);
+  if (!camp) {
+    camp = token === DEMO_TOKEN ? buildSeedCamp(token) : buildEmptyCamp(token);
+    await writeCampFile(camp);
+  }
+
+  // One-time backfill: give a real camp the supplied schedule if it still has
+  // none. Runs once (guarded by scheduleSeeded) and never overwrites edits, so
+  // an organizer can freely change it in /admin afterward.
+  if (
+    token !== DEMO_TOKEN &&
+    !camp.scheduleSeeded &&
+    (!camp.schedule || camp.schedule.length === 0)
+  ) {
+    camp.schedule = HOME_SCHEDULE;
+    camp.scheduleSeeded = true;
+    await writeCampFile(camp);
+  }
+
+  return camp;
 }
 
 /** Run a read-modify-write against a camp under a per-token lock. */
