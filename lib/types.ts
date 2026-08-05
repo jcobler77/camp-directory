@@ -42,6 +42,7 @@ export interface Camp {
   people: Person[];
   photos: WallPhoto[];
   schedule: ScheduleDay[];
+  scheduleSeeded?: boolean; // true once the one-time schedule backfill has run
   missing: { name: string }[];
   organizers: string[]; // email addresses granted the organizer view
 }

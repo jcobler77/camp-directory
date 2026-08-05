@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { serializeSchedule } from "@/lib/schedule";
+import type { ScheduleDay } from "./types";
 
 const C = {
   bg: "var(--color-bg)",
@@ -76,6 +78,8 @@ export default function AdminConsole({ token }: { token: string }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [scheduleText, setScheduleText] = useState("");
+  const schedInit = useRef(false);
 
   const storageKey = `camp_admin_${token}`;
 
@@ -86,6 +90,11 @@ export default function AdminConsole({ token }: { token: string }) {
       const d = await res.json();
       setCamp(d.camp);
       setCounts({ people: d.people.length, photos: d.photos.length });
+      // Prefill the editor from the stored schedule once, so edits aren't lost.
+      if (!schedInit.current) {
+        setScheduleText(serializeSchedule((d.schedule || []) as ScheduleDay[]));
+        schedInit.current = true;
+      }
     } catch {
       /* offline */
     }
@@ -201,6 +210,29 @@ export default function AdminConsole({ token }: { token: string }) {
     }
   };
 
+  const saveSchedule = async () => {
+    if (!key) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const res = await fetch(`/api/c/${token}/schedule`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "x-admin-key": key },
+        body: JSON.stringify({ text: scheduleText }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setMsg({ kind: "err", text: d.error || "Save failed." });
+        return;
+      }
+      setMsg({ kind: "ok", text: `Schedule saved — ${d.days} ${d.days === 1 ? "day" : "days"}.` });
+    } catch {
+      setMsg({ kind: "err", text: "Network error — try again." });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div style={{ minHeight: "100dvh", background: C.text, display: "flex", justifyContent: "center" }}>
       <div
@@ -290,6 +322,27 @@ export default function AdminConsole({ token }: { token: string }) {
             <button type="button" onClick={() => download(`/api/c/${token}/all-vcf`)} style={darkBtn}>
               Download roster (.vcf)
             </button>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, borderTop: `2px solid ${C.divider}`, paddingTop: 18 }}>
+              <span style={uLabel}>Schedule</span>
+              <div style={{ fontSize: 12, color: C.n600, lineHeight: 1.5 }}>
+                One day per block, a blank line between days. First line is{" "}
+                <b>Day | Date</b>, then each item is <b>time | title | location</b>.
+              </div>
+              <textarea
+                value={scheduleText}
+                onChange={(e) => setScheduleText(e.target.value)}
+                rows={10}
+                spellCheck={false}
+                placeholder={
+                  "Monday | Aug 10\n3:00 PM | Check-in | Lodge porch\n6:00 PM | Dinner | Dining hall\n\nTuesday | Aug 11\n9:00 AM | Opening session | Chapel"
+                }
+                style={{ ...inputStyle, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 13, lineHeight: 1.5, resize: "vertical" }}
+              />
+              <button type="button" onClick={saveSchedule} disabled={busy} style={{ ...darkBtn, opacity: busy ? 0.6 : 1 }}>
+                {busy ? "Saving…" : "Save schedule"}
+              </button>
+            </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 10, borderTop: `2px solid ${C.divider}`, paddingTop: 18 }}>
               <span style={uLabel}>Danger zone</span>

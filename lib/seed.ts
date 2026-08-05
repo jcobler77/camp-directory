@@ -106,6 +106,44 @@ export function buildEmptyCamp(token: string): Camp {
   };
 }
 
+// The real 2026 Pastor's Camp schedule (from the organizer). Applied once to a
+// real camp whose schedule is still empty (see getCamp), then editable in /admin.
+export const HOME_SCHEDULE = [
+  {
+    day: "Monday",
+    date: "August 3",
+    items: [
+      { time: "3:00 PM", title: "Leave from Poetzl's house — pickups for everyone flying into Billings", where: "" },
+      { time: "5:30 PM", title: "Introductions, welcome, accommodations", where: "" },
+      { time: "6:00 PM", title: "Dinner", where: "" },
+      { time: "7:30 PM", title: "Worship / Gather (Tim and Anna lead worship)", where: "" },
+    ],
+  },
+  {
+    day: "Tuesday & Wednesday",
+    date: "August 4–5",
+    items: [
+      { time: "8:30 AM", title: "Breakfast", where: "" },
+      { time: "9:30 AM", title: "Gather", where: "" },
+      { time: "12:00 PM", title: "Lunch", where: "" },
+      { time: "1:00–2:00 PM", title: "Gathering — smaller groups, men and ladies separate", where: "" },
+      { time: "2:00–6:00 PM", title: "Hang out, hike, adventures, conversations, fly fish", where: "" },
+      { time: "6:00 PM", title: "Dinner", where: "" },
+      { time: "7:30 PM", title: "Worship / Gather (Tim and Anna lead worship)", where: "" },
+      { time: "", title: "Bonfire", where: "" },
+    ],
+  },
+  {
+    day: "Thursday",
+    date: "August 6",
+    items: [
+      { time: "8:30 AM", title: "Breakfast", where: "" },
+      { time: "9:30 AM", title: "Worship / Gather", where: "" },
+      { time: "11:00 AM", title: "Depart", where: "" },
+    ],
+  },
+];
+
 export function buildSeedCamp(token: string): Camp {
   // First pass: create every person with a stable id.
   const people: Person[] = RAW.map((r, i) => {
