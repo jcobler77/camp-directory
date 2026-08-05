@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { User, Calendar, MapPin, Image as ImageIcon, CircleUser } from "lucide-react";
 import { ClientPerson, ScheduleDay, WallPhoto, initials, firstName, mediaUrl } from "./types";
 
@@ -733,12 +733,14 @@ export function PersonCard({
   onBack,
   onOpenSpouse,
   onSave,
+  onAdminEdit,
 }: {
   person: ClientPerson;
   spouse: { id?: string; name: string } | null;
   onBack: () => void;
   onOpenSpouse: (id: string) => void;
   onSave: () => void;
+  onAdminEdit?: () => void;
 }) {
   const telHref = "tel:" + person.phone.replace(/[^\d+]/g, "");
   const smsHref = "sms:" + person.phone.replace(/[^\d+]/g, "");
@@ -826,6 +828,26 @@ export function PersonCard({
             Add to my contacts
           </button>
           <div style={{ fontSize: 12, color: C.n600 }}>Downloads a single contact card with the photo attached.</div>
+          {onAdminEdit && (
+            <button
+              type="button"
+              onClick={onAdminEdit}
+              style={{
+                width: "100%",
+                background: "transparent",
+                border: `2px solid ${C.text}`,
+                color: C.text,
+                padding: "13px 18px",
+                fontSize: 15,
+                fontWeight: 600,
+                textAlign: "left",
+                cursor: "pointer",
+                marginTop: 4,
+              }}
+            >
+              Edit this entry (admin)
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -971,6 +993,61 @@ export function Photos({ photos, onAdd }: { photos: WallPhoto[]; onAdd: () => vo
 // ===========================================================================
 // Me / Organizer
 // ===========================================================================
+function AdminPanel({
+  unlocked,
+  onUnlock,
+  onSignOut,
+}: {
+  unlocked: boolean;
+  onUnlock: (key: string) => void;
+  onSignOut: () => void;
+}) {
+  const [key, setKey] = useState("");
+
+  if (unlocked) {
+    return (
+      <div style={{ padding: 20, borderBottom: `2px solid ${C.divider}`, display: "flex", flexDirection: "column", gap: 10 }}>
+        <div style={{ fontSize: 13, fontWeight: 600 }}>
+          Admin editing is on — open anyone&apos;s card and use &ldquo;Edit this entry&rdquo;.
+        </div>
+        <button
+          type="button"
+          onClick={onSignOut}
+          style={{ alignSelf: "flex-start", background: "transparent", border: `2px solid ${C.text}`, color: C.text, padding: "10px 14px", fontSize: 13, fontWeight: 600, textAlign: "left", cursor: "pointer" }}
+        >
+          Turn off admin editing
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ padding: 20, borderBottom: `2px solid ${C.divider}`, display: "flex", flexDirection: "column", gap: 10 }}>
+      <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <span style={uLabel}>Admin key</span>
+        <input
+          type="password"
+          value={key}
+          onChange={(e) => setKey(e.target.value)}
+          placeholder="Paste the admin key"
+          autoComplete="off"
+          style={inputStyle}
+        />
+      </label>
+      <button
+        type="button"
+        onClick={() => onUnlock(key)}
+        style={{ alignSelf: "flex-start", background: C.accent, color: C.bg, border: 0, padding: "12px 16px", fontSize: 14, fontWeight: 600, textAlign: "left", cursor: "pointer" }}
+      >
+        Unlock editing
+      </button>
+      <div style={{ fontSize: 12, color: C.n600 }}>
+        Lets you edit or fix any camper&apos;s entry. The key is set on the server.
+      </div>
+    </div>
+  );
+}
+
 export function Me({
   me,
   total,
@@ -980,6 +1057,9 @@ export function Me({
   onEdit,
   onExport,
   onNudge,
+  adminUnlocked,
+  onAdminUnlock,
+  onAdminSignOut,
 }: {
   me: ClientPerson | null;
   total: number;
@@ -989,6 +1069,9 @@ export function Me({
   onEdit: () => void;
   onExport: () => void;
   onNudge: () => void;
+  adminUnlocked: boolean;
+  onAdminUnlock: (key: string) => void;
+  onAdminSignOut: () => void;
 }) {
   return (
     <div style={{ display: "flex", flexDirection: "column" }}>
@@ -1038,6 +1121,7 @@ export function Me({
           <div style={{ padding: "14px 20px", background: C.text, color: C.bg, fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase", fontWeight: 600 }}>
             Organizer view
           </div>
+          <AdminPanel unlocked={adminUnlocked} onUnlock={onAdminUnlock} onSignOut={onAdminSignOut} />
           <div style={{ display: "flex", borderBottom: `2px solid ${C.divider}` }}>
             <div style={{ flex: 1, padding: "16px 20px", borderRight: `2px solid ${C.divider}`, display: "flex", flexDirection: "column" }}>
               <div style={{ fontSize: 32, fontWeight: 800, letterSpacing: "-0.02em" }}>{total}</div>

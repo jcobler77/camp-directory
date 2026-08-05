@@ -44,6 +44,8 @@ export default function CampApp({ token }: { token: string }) {
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [selfie, setSelfie] = useState<{ full: string; thumb: string } | null>(null);
   const [editing, setEditing] = useState(false);
+  const [editTargetId, setEditTargetId] = useState<string | null>(null);
+  const [adminKey, setAdminKey] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const [people, setPeople] = useState<ClientPerson[]>([]);
@@ -101,6 +103,55 @@ export default function CampApp({ token }: { token: string }) {
     return () => window.removeEventListener("focus", onFocus);
   }, [loadRoster]);
 
+  // Remember an unlocked admin key for this camp on this device.
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(`camp_admin_${token}`);
+      if (saved) setAdminKey(saved);
+    } catch {
+      /* storage unavailable */
+    }
+  }, [token]);
+
+  const unlockAdmin = useCallback(
+    async (key: string) => {
+      const trimmed = key.trim();
+      if (!trimmed) return;
+      try {
+        const res = await fetch(`/api/c/${token}/admin/verify`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ key: trimmed }),
+        });
+        if (res.ok) {
+          setAdminKey(trimmed);
+          try {
+            window.localStorage.setItem(`camp_admin_${token}`, trimmed);
+          } catch {
+            /* ignore */
+          }
+          flash("Admin editing unlocked");
+        } else {
+          const data = await res.json().catch(() => ({}));
+          flash(data.error || "Wrong admin key");
+        }
+      } catch {
+        flash("Network error — try again");
+      }
+    },
+    [token, flash]
+  );
+
+  const signOutAdmin = useCallback(() => {
+    setAdminKey(null);
+    try {
+      window.localStorage.removeItem(`camp_admin_${token}`);
+    } catch {
+      /* ignore */
+    }
+    flash("Admin signed out");
+  }, [token, flash]);
+
   // Person detail gets a real history entry so the mobile back button closes it.
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {
@@ -155,6 +206,10 @@ export default function CampApp({ token }: { token: string }) {
   const me = meId ? byId.get(meId) : null;
   const joined = !!me;
   const showAdmin = isOrganizer || orgFlag;
+  // The record the join/edit form is currently pointed at (self or, for an
+  // admin, anyone). Drives the "keep existing photo" behaviour.
+  const editTarget = editTargetId ? byId.get(editTargetId) || null : null;
+  const editingSelf = editTargetId !== null && editTargetId === meId;
 
   const townCount = useMemo(
     () => new Set(people.filter((p) => p.city).map((p) => p.city)).size,
@@ -198,7 +253,26 @@ export default function CampApp({ token }: { token: string }) {
 
   const startJoin = () => {
     setEditing(false);
+    setEditTargetId(null);
     setForm(EMPTY_FORM);
+    setSelfie(null);
+    setStep(0);
+    setErr("");
+    setScreen("join");
+  };
+
+  const beginEdit = (p: ClientPerson) => {
+    setEditing(true);
+    setEditTargetId(p.id);
+    setForm({
+      name: p.name,
+      church: p.church,
+      city: p.city,
+      phone: p.phone,
+      email: p.email,
+      ig: p.instagram ? "@" + p.instagram : "",
+      spouse: p.spouseName || "",
+    });
     setSelfie(null);
     setStep(0);
     setErr("");
@@ -207,20 +281,7 @@ export default function CampApp({ token }: { token: string }) {
 
   const startEdit = () => {
     if (!me) return startJoin();
-    setEditing(true);
-    setForm({
-      name: me.name,
-      church: me.church,
-      city: me.city,
-      phone: me.phone,
-      email: me.email,
-      ig: me.instagram ? "@" + me.instagram : "",
-      spouse: me.spouseName || "",
-    });
-    setSelfie(null);
-    setStep(0);
-    setErr("");
-    setScreen("join");
+    beginEdit(me);
   };
 
   const onSelfiePicked = async (file: File | undefined) => {
@@ -274,10 +335,13 @@ export default function CampApp({ token }: { token: string }) {
     setBusy(true);
     try {
       let res: Response;
-      if (editing && meId) {
-        res = await fetch(`/api/c/${token}/people/${meId}`, {
+      if (editing && editTargetId) {
+        const headers: Record<string, string> = { "Content-Type": "application/json" };
+        // Editing someone who isn't you requires the admin key.
+        if (adminKey && !editingSelf) headers["x-admin-key"] = adminKey;
+        res = await fetch(`/api/c/${token}/people/${editTargetId}`, {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
+          headers,
           body: JSON.stringify(payload),
         });
       } else {
@@ -294,13 +358,20 @@ export default function CampApp({ token }: { token: string }) {
       }
       const data = await res.json();
       if (!editing && data.id) setMeId(data.id);
+      const target = editTargetId;
       await loadRoster();
       setScreen("app");
-      setTab("me");
-      setPersonId(null);
       setErr("");
-      setQuery("");
-      flash(editing ? "Your card is updated" : "You're in the directory");
+      if (editing && !editingSelf && target) {
+        // Admin edited another camper — drop back onto that person's card.
+        setPersonId(target);
+        flash("Entry updated");
+      } else {
+        setTab("me");
+        setPersonId(null);
+        setQuery("");
+        flash(editing ? "Your card is updated" : "You're in the directory");
+      }
     } catch {
       setErr("Network error — try again.");
     } finally {
@@ -315,14 +386,15 @@ export default function CampApp({ token }: { token: string }) {
 
   const nextStep = () => {
     const f = form;
-    if (step === 0 && !selfie && !(editing && me?.photo)) {
+    const hasPhoto = !!selfie || (editing && !!editTarget?.photo);
+    if (step === 0 && !hasPhoto) {
       return setErr("A photo is required — it's the whole point.");
     }
     if (step === 1 && !f.name.trim()) {
       return setErr("We need your name.");
     }
     if (step === 2) {
-      if (!selfie && !(editing && me?.photo)) return setErr("A photo is required — it's the whole point.");
+      if (!hasPhoto) return setErr("A photo is required — it's the whole point.");
       if (!f.name.trim()) return setErr("We need your name.");
       if (!f.phone.trim() && !f.email.trim() && !f.ig.trim())
         return setErr("Add at least one way to reach you.");
@@ -335,7 +407,13 @@ export default function CampApp({ token }: { token: string }) {
 
   const backStep = () => {
     if (step === 0) {
-      setScreen(joined ? "app" : "welcome");
+      if (editing) {
+        setScreen("app");
+        // Admin cancelling an edit of someone else returns to their card.
+        setPersonId(!editingSelf && editTargetId ? editTargetId : null);
+      } else {
+        setScreen(joined ? "app" : "welcome");
+      }
       setErr("");
       return;
     }
@@ -379,7 +457,7 @@ export default function CampApp({ token }: { token: string }) {
             form={form}
             setForm={setForm}
             selfie={selfie}
-            existingPhoto={editing ? me?.photo || null : null}
+            existingPhoto={editing ? editTarget?.photo || null : null}
             initialsOf={form.name ? initials(form.name) : "YOU"}
             attendees={attendeesForPicker}
             err={err}
@@ -398,6 +476,7 @@ export default function CampApp({ token }: { token: string }) {
             onBack={closePerson}
             onOpenSpouse={(id) => openPerson(id)}
             onSave={() => savePerson(person)}
+            onAdminEdit={adminKey ? () => beginEdit(person) : undefined}
           />
         )}
 
@@ -479,6 +558,9 @@ export default function CampApp({ token }: { token: string }) {
                 onEdit={startEdit}
                 onExport={downloadAll}
                 onNudge={() => flash("Nudge sent")}
+                adminUnlocked={!!adminKey}
+                onAdminUnlock={unlockAdmin}
+                onAdminSignOut={signOutAdmin}
               />
             )}
           </AppShell>

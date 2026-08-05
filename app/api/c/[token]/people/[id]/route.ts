@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { mutateCamp, findPerson, saveMedia, toPublic } from "@/lib/store";
 import { decodeDataUrl } from "@/lib/media";
 import { geocodeCity } from "@/lib/geocode";
+import { adminKeyMatches } from "@/lib/admin";
 import { claimCookie, linkSpouse } from "../route";
 
 export const dynamic = "force-dynamic";
@@ -16,11 +17,16 @@ export async function PATCH(
 
   const claim = req.cookies.get(claimCookie(params.token))?.value || "";
   const [claimedId, claimedToken] = claim.split(":");
+  // An organizer holding the admin key may edit any record; otherwise the
+  // claim cookie must match the record it's editing.
+  const isAdmin = adminKeyMatches(req.headers.get("x-admin-key") || body.key);
 
   const result = await mutateCamp(params.token, async (camp) => {
     const person = findPerson(camp, params.id);
     if (!person) return { status: 404 as const, error: "Not found" };
-    if (claimedId !== person.id || !person.claimToken || claimedToken !== person.claimToken) {
+    const ownsRecord =
+      claimedId === person.id && !!person.claimToken && claimedToken === person.claimToken;
+    if (!isAdmin && !ownsRecord) {
       return { status: 403 as const, error: "This isn't your card to edit." };
     }
 

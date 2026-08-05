@@ -23,6 +23,10 @@ services:
       # Set the value in the Render dashboard.
       - key: CAMP_HOME_TOKEN
         sync: false
+      # Admin key that unlocks /c/<token>/reset. Set it in the dashboard; the
+      # reset endpoint stays disabled until it's present.
+      - key: CAMP_ADMIN_KEY
+        sync: false
     disk:
       name: camp-data
       mountPath: /var/data # camp JSON + uploaded photos live here, persistently
