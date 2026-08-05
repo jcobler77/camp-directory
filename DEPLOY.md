@@ -64,18 +64,25 @@ Want a fresh token instead? Run: `node -e "console.log(require('crypto').randomB
 
 ---
 
-## Resetting a camp (clearing all entries)
+## Admin console
 
-Set **`CAMP_ADMIN_KEY`** to a long random string in the Render dashboard, then visit:
+Set **`CAMP_ADMIN_KEY`** (any long, private string) in the Render dashboard, then visit:
 
 ```
-https://<your-domain>/c/<token>/reset
+https://<your-domain>/admin
 ```
 
-Paste the admin key, tick the confirmation box, and **Reset the camp** — it deletes every
-attendee and uploaded photo for that camp and returns it to an empty directory (no undo,
-no redeploy). The endpoint returns 503 until `CAMP_ADMIN_KEY` is set, and 401 on a wrong
-key. Keep the key private — anyone with it and the camp URL can wipe the roster.
+Enter the key once (remembered on that device) to reach the console for your camp — the one
+named by `CAMP_HOME_TOKEN`. From there you can:
+
+- **Edit the directory** — opens it with editing on; tap anyone, then "Edit this entry".
+- **Download roster (.vcf)** — the whole camp as a single contact file.
+- **Reset the camp** — deletes every attendee and photo, returning it to an empty
+  directory (no undo, no redeploy).
+
+All admin actions require the key (`503` until `CAMP_ADMIN_KEY` is set, `401`/`403` on a
+wrong key). Keep it private — anyone with the key can edit or wipe the roster. The older
+per-camp reset page at `/c/<token>/reset` still works too.
 
 ---
 
