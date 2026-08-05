@@ -51,16 +51,11 @@ export async function getCamp(token: string): Promise<Camp> {
     await writeCampFile(camp);
   }
 
-  // One-time backfill: give a real camp the supplied schedule if it still has
-  // none. Runs once (guarded by scheduleSeeded) and never overwrites edits, so
-  // an organizer can freely change it in /admin afterward.
-  if (
-    token !== DEMO_TOKEN &&
-    !camp.scheduleSeeded &&
-    (!camp.schedule || camp.schedule.length === 0)
-  ) {
+  // The schedule is code-managed (no editor): keep a real camp's schedule in
+  // sync with HOME_SCHEDULE, so updating it in code and redeploying takes
+  // effect. Writes only when it actually differs. The demo keeps its own.
+  if (token !== DEMO_TOKEN && JSON.stringify(camp.schedule) !== JSON.stringify(HOME_SCHEDULE)) {
     camp.schedule = HOME_SCHEDULE;
-    camp.scheduleSeeded = true;
     await writeCampFile(camp);
   }
 
