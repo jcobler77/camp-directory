@@ -103,6 +103,16 @@ export default function CampApp({ token }: { token: string }) {
     return () => window.removeEventListener("focus", onFocus);
   }, [loadRoster]);
 
+  // Deep link: /c/<token>?app=1 opens straight into the directory (used by the
+  // admin console's "Edit the directory" action), skipping the welcome screen.
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get("app") === "1" || p.get("browse") === "1") {
+      setScreen("app");
+      setTab("people");
+    }
+  }, []);
+
   // Remember an unlocked admin key for this camp on this device.
   useEffect(() => {
     try {
